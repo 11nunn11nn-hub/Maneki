@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>日和记账</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="toast-message is-hidden" id="toastMessage" role="status" aria-live="polite"></div>
+    <nav class="top-tabs" aria-label="主导航">
+      <button class="top-tab is-active" type="button" data-view="ledger">收支</button>
+      <button class="top-tab" type="button" data-view="saving">存钱</button>
+    </nav>
+
+    <main class="app-shell">
+      <section class="intro-panel">
+        <div class="brand-row">
+          <span class="brand-mark cat-mark" aria-hidden="true">
+            <span class="cat-face">🐱</span>
+            <span class="gold-ingot"></span>
+          </span>
+          <div>
+            <p class="eyebrow">Save Smarter Everyday</p>
+            <h1>Maneki</h1>
+          </div>
+        </div>
+
+        <p class="intro-copy">
+          记录日常收支，顺手安排想存下来的目标，让每一笔钱都有去处。
+        </p>
+
+        <div class="summary-strip">
+          <div>
+            <span>累计支出</span>
+            <strong id="expenseTotal">¥0.00</strong>
+          </div>
+          <div>
+            <span>累计收入</span>
+            <strong id="incomeTotal">¥0.00</strong>
+          </div>
+          <div>
+            <span>当前结余</span>
+            <strong id="balanceTotal">¥0.00</strong>
+          </div>
+          <div>
+            <span>记录数量</span>
+            <strong id="recordCount">0</strong>
+          </div>
+        </div>
+
+        <section class="pet-panel">
+          <div class="pet-stage" id="petStage" data-pose="beckon" aria-label="电子招财猫动画">
+            <div class="pet-name-editor" id="petNameEditor">
+              <input id="petNameInput" type="text" maxlength="12" placeholder="给你的招财猫取个名字吧！" />
+              <button id="savePetNameBtn" type="button">保存</button>
+            </div>
+
+            <div class="pet-name-display is-hidden" id="petNameDisplay">
+              <button class="pet-name-button" id="petNameButton" type="button"></button>
+              <button class="pet-edit-btn is-hidden" id="editPetNameBtn" type="button" aria-label="编辑小猫名字">✎</button>
+            </div>
+
+            <div class="pet-ingot"></div>
+            <div class="pet-head">
+              <span class="pet-ear pet-ear-left"></span>
+              <span class="pet-ear pet-ear-right"></span>
+              <span class="pet-eye pet-eye-left"></span>
+              <span class="pet-eye pet-eye-right"></span>
+              <span class="pet-nose"></span>
+              <span class="pet-mouth"></span>
+            </div>
+            <div class="pet-paw pet-paw-right">
+              <span class="paw-pad paw-pad-main"></span>
+              <span class="paw-pad paw-pad-one"></span>
+              <span class="paw-pad paw-pad-two"></span>
+              <span class="paw-pad paw-pad-three"></span>
+            </div>
+          </div>
+        </section>
+
+      </section>
+
+      <section class="workspace-panel">
+        <div class="workspace-view is-active" data-view-panel="ledger">
+          <section class="balance-banner">
+            <span>当前余额</span>
+            <strong id="heroBalanceTotal">¥0.00</strong>
+            <p>收入减去支出后的可用金额</p>
+          </section>
+
+          <section class="form-panel">
+          <div class="section-heading">
+            <p>记录收支</p>
+            <div class="heading-tools">
+              <label class="toolbar-date">
+                <span>日期</span>
+                <input id="transactionDate" type="date" required />
+              </label>
+              <label class="currency-select">
+                <span>币种</span>
+                <select id="currency">
+                  <option value="CNY">¥ 人民币 CNY</option>
+                  <option value="USD">$ 美元 USD</option>
+                  <option value="EUR">€ 欧元 EUR</option>
+                  <option value="GBP">£ 英镑 GBP</option>
+                  <option value="JPY">¥ 日元 JPY</option>
+                  <option value="KRW">₩ 韩元 KRW</option>
+                  <option value="HKD">HK$ 港元 HKD</option>
+                  <option value="TWD">NT$ 新台币 TWD</option>
+                  <option value="SGD">S$ 新加坡元 SGD</option>
+                  <option value="AUD">A$ 澳元 AUD</option>
+                  <option value="CAD">C$ 加元 CAD</option>
+                  <option value="NZD">NZ$ 新西兰元 NZD</option>
+                  <option value="CHF">CHF 瑞士法郎</option>
+                  <option value="INR">₹ 印度卢比 INR</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="mode-switch" role="tablist" aria-label="收支类型">
+            <button class="mode-btn is-active" type="button" data-entry-type="expense">支出</button>
+            <button class="mode-btn" type="button" data-entry-type="income">收入</button>
+          </div>
+
+          <form id="transactionForm" novalidate>
+            <label class="field">
+              <span>金额</span>
+              <div class="amount-wrap">
+                <b id="currencyMark">¥</b>
+                <input
+                  id="amount"
+                  name="amount"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  inputmode="decimal"
+                  placeholder="0.00"
+                  required
+                />
+              </div>
+            </label>
+
+            <label class="field">
+              <span>分类</span>
+              <select id="category" name="category" required>
+                <option value="餐饮">餐饮</option>
+                <option value="购物">购物</option>
+                <option value="交通">交通</option>
+                <option value="娱乐">娱乐</option>
+                <option value="学习">学习</option>
+              </select>
+            </label>
+
+            <label class="field field-wide">
+              <span>备注</span>
+              <input
+                id="note"
+                name="note"
+                type="text"
+                maxlength="36"
+                placeholder="例如：午餐、地铁、书籍"
+              />
+            </label>
+
+            <button class="primary-btn" type="submit">
+              <span id="submitLabel">添加支出</span>
+            </button>
+            <button class="ghost-btn is-hidden" id="cancelEditBtn" type="button">取消编辑</button>
+          </form>
+
+          <p class="form-message" id="formMessage" role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="analytics-grid">
+            <article class="chart-panel">
+              <div class="section-heading compact-heading">
+                <p>月度统计</p>
+                <span>最近 6 个月支出</span>
+              </div>
+              <div class="monthly-chart" id="monthlyChart"></div>
+            </article>
+
+            <article class="chart-panel">
+              <div class="section-heading compact-heading">
+                <p>分类支出占比</p>
+                <span>按金额分布</span>
+              </div>
+              <div class="category-share">
+                <div class="donut-chart" id="categoryDonut"></div>
+                <ul class="share-legend" id="categoryLegend"></ul>
+              </div>
+            </article>
+          </section>
+
+          <section class="records-panel">
+            <div class="section-heading">
+              <p>最近记录</p>
+              <span>按时间由新到旧</span>
+            </div>
+
+            <div id="emptyState" class="empty-state">
+              <strong>还没有记录</strong>
+              <span>先写下今天的第一笔收支。</span>
+            </div>
+
+            <ul id="recordsList" class="records-list" aria-live="polite"></ul>
+          </section>
+        </div>
+
+        <div class="workspace-view" data-view-panel="saving">
+          <section class="saving-panel">
+          <div class="section-heading">
+            <p>存钱计划</p>
+            <span id="savingStatus">尚未设置目标</span>
+          </div>
+
+          <form id="savingForm" novalidate>
+            <label class="field">
+              <span>目标金额</span>
+              <div class="amount-wrap">
+                <b class="saving-currency-mark">¥</b>
+                <input id="savingTarget" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="10000" required />
+              </div>
+            </label>
+
+            <label class="field">
+              <span>已存金额</span>
+              <div class="amount-wrap">
+                <b class="saving-currency-mark">¥</b>
+                <input id="savingCurrent" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" />
+              </div>
+            </label>
+
+            <label class="field">
+              <span>目标日期</span>
+              <input id="savingDeadline" type="date" required />
+            </label>
+
+            <label class="field">
+              <span>备注</span>
+              <input id="savingNote" type="text" maxlength="36" placeholder="例如：旅行基金、买相机" />
+            </label>
+
+            <button class="secondary-btn" type="submit">保存计划</button>
+          </form>
+
+          <div class="saving-summary">
+            <div>
+              <span>剩余目标</span>
+              <strong id="savingRemaining">¥0.00</strong>
+            </div>
+            <div>
+              <span>剩余天数</span>
+              <strong id="savingDays">0 天</strong>
+            </div>
+            <div>
+              <span>每天需存</span>
+              <strong id="savingDaily">¥0.00</strong>
+            </div>
+          </div>
+
+          <div class="saving-progress">
+            <div class="progress-copy">
+              <span>完成进度</span>
+              <strong id="savingProgressLabel">0%</strong>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill" id="savingProgressBar"></div>
+            </div>
+          </div>
+
+          <p class="saving-note" id="savingNotePreview">设置一个目标，页面会自动拆成每天的存钱进度。</p>
+          </section>
+        </div>
+
+        <section class="data-panel">
+          <div class="section-heading">
+            <p>数据管理</p>
+            <span>备份与恢复</span>
+          </div>
+
+          <div class="data-actions">
+            <button class="secondary-btn data-btn" id="exportDataBtn" type="button">导出数据</button>
+            <label class="file-import">
+              <input id="importDataInput" type="file" accept="application/json,.json" />
+              <span>导入数据</span>
+            </label>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <template id="recordTemplate">
+      <li class="record-item">
+        <div class="record-main">
+          <span class="category-pill"></span>
+          <div>
+            <strong class="record-note"></strong>
+            <p class="record-date"></p>
+          </div>
+        </div>
+        <div class="record-side">
+          <strong class="record-amount"></strong>
+          <button class="edit-btn" type="button">编辑</button>
+          <button class="delete-btn" type="button" aria-label="删除记录">×</button>
+        </div>
+      </li>
+    </template>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
